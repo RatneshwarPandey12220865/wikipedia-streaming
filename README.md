@@ -119,7 +119,7 @@ Measured on a Windows laptop (8 threads, 14 GB RAM), running Kafka, Spark and Po
 
 ## Limits
 
-- The pipeline has been tested end to end against the live stream, but not yet through Docker Compose.
+- The Docker Compose stack has only run in CI, for a few minutes at a time. The longer runs above were without Docker.
 - Kafka has one broker and no replication, so this setup does not survive losing its disk.
 - After an outage, catching up needs more bandwidth than the live stream's 210 KB/s.
 - Counts are kept for 48 hours. Change `RETENTION_HOURS` to keep more.
