@@ -1,0 +1,35 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "21"}
+      - run: pip install -e ".[dev]"
+      - run: ruff check . && ruff format --check .
+      - run: pytest -q
+
+  end-to-end:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build
+      - name: Kill Spark in the middle, restart it, then recount everything
+        run: |
+          sleep 120
+          docker compose kill spark
+          sleep 20
+          docker compose up -d spark
+          sleep 60
+          docker compose stop producer
+          sleep 45
+          docker compose run --rm spark python -m wikistream.reconcile
+      - if: failure()
+        run: docker compose logs --tail 100

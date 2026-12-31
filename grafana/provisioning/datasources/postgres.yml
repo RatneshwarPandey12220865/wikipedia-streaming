@@ -1,0 +1,13 @@
+apiVersion: 1
+datasources:
+  - name: Postgres
+    uid: wiki-postgres
+    type: grafana-postgresql-datasource
+    url: $PG_URL
+    user: $PG_USER
+    secureJsonData:
+      password: $PG_PASSWORD
+    jsonData:
+      database: $PG_DATABASE
+      sslmode: disable
+      postgresVersion: 1500
